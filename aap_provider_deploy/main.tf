@@ -1,0 +1,39 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "6.2.0"
+    }
+
+    aap = {
+      source = "ansible/aap"
+    }
+  }
+  backend "s3" {}
+}
+
+provider "aws" {
+  region = "us-east-2"
+}
+
+resource "aws_instance" "tf-demo-instance-02" {
+  ami           = "ami-0fcb2d702e65ba9c1"
+  instance_type = "t2.micro"
+  tags = {
+    Name = "tf-demo-instance-02"
+  }
+}
+
+provider "aap" {
+  host     = "https://intrepid"
+  username = "admin"
+  password = "RedHat12345"
+  insecure_skip_verify = true
+}
+
+resource "aap_host" "tf-demo-instance-02" {
+  inventory_id = 2
+  name = "tf-demo-instance-02"
+  description = "An EC2 instance created by Terraform"
+  variables = jsonencode(aws_instance.tf-demo-instance-02)
+}
